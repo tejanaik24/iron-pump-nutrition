@@ -5488,24 +5488,15 @@
           });
         });
       }
+    </script>
 
-      // ── OFFICIAL PACKAGING NOTICE POPUP (20-DAY AUTO-EXPIRY) ──
+    <script>
+      // ── OFFICIAL PACKAGING NOTICE POPUP (20-DAY AUTO-EXPIRY, IMMEDIATE EVERY VISIT) ──
       (function initPackagingNotice() {
-        const EXPIRES_AT = new Date("2027-01-14T23:59:59+05:30").getTime();
-        const STORAGE_KEY = "ipn_packaging_notice_20261225_seen";
-        const forcePreview =
-          new URLSearchParams(window.location.search).get("previewNotice") ===
-          "1";
-
+        var EXPIRES_AT = new Date("2027-01-14T23:59:59+05:30").getTime();
         if (Date.now() > EXPIRES_AT) return;
 
-        let alreadySeen = false;
-        try {
-          alreadySeen = localStorage.getItem(STORAGE_KEY) === "1";
-        } catch (e) {}
-        if (alreadySeen && !forcePreview) return;
-
-        const style = document.createElement("style");
+        var style = document.createElement("style");
         style.textContent = `
           #ipn-notice-backdrop {
             position: fixed;
@@ -5518,12 +5509,13 @@
             align-items: center;
             justify-content: center;
             padding: 16px;
-            opacity: 0;
-            transition: opacity 0.28s ease;
+            opacity: 1;
+            transition: opacity 0.22s ease;
             font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
           }
-          #ipn-notice-backdrop.ipn-open {
-            opacity: 1;
+          #ipn-notice-backdrop.ipn-closing {
+            opacity: 0;
+            pointer-events: none;
           }
           #ipn-notice-card {
             position: relative;
@@ -5537,11 +5529,6 @@
             border-top: 3px solid #ff5000;
             border-radius: 6px;
             padding: 26px 26px 22px;
-            transform: translateY(14px) scale(0.98);
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-          }
-          #ipn-notice-backdrop.ipn-open #ipn-notice-card {
-            transform: translateY(0) scale(1);
           }
           .ipn-notice-top {
             display: flex;
@@ -5699,8 +5686,9 @@
         `;
         document.head.appendChild(style);
 
-        const backdrop = document.createElement("div");
+        var backdrop = document.createElement("div");
         backdrop.id = "ipn-notice-backdrop";
+        backdrop.className = "ipn-open";
         backdrop.setAttribute("data-nosnippet", "");
         backdrop.setAttribute("role", "dialog");
         backdrop.setAttribute("aria-modal", "true");
@@ -5742,45 +5730,33 @@
           </div>
         `;
 
-        const prevOverflow = document.body.style.overflow;
+        var prevOverflow = document.body.style.overflow;
 
         function closeNotice() {
-          try {
-            localStorage.setItem(STORAGE_KEY, "1");
-          } catch (e) {}
-          backdrop.classList.remove("ipn-open");
+          backdrop.classList.add("ipn-closing");
           document.body.style.overflow = prevOverflow;
           document.removeEventListener("keydown", onKeyDown);
-          setTimeout(() => {
+          setTimeout(function () {
             if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
-          }, 280);
+          }, 220);
         }
 
         function onKeyDown(e) {
           if (e.key === "Escape") closeNotice();
         }
 
-        function openNotice() {
-          document.body.appendChild(backdrop);
-          document.body.style.overflow = "hidden";
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              backdrop.classList.add("ipn-open");
-            });
-          });
-          document
-            .getElementById("ipn-notice-close-x")
-            .addEventListener("click", closeNotice);
-          document
-            .getElementById("ipn-notice-continue")
-            .addEventListener("click", closeNotice);
-          backdrop.addEventListener("click", (e) => {
-            if (e.target === backdrop) closeNotice();
-          });
-          document.addEventListener("keydown", onKeyDown);
-        }
-
-        setTimeout(openNotice, 450);
+        document.body.appendChild(backdrop);
+        document.body.style.overflow = "hidden";
+        document
+          .getElementById("ipn-notice-close-x")
+          .addEventListener("click", closeNotice);
+        document
+          .getElementById("ipn-notice-continue")
+          .addEventListener("click", closeNotice);
+        backdrop.addEventListener("click", function (e) {
+          if (e.target === backdrop) closeNotice();
+        });
+        document.addEventListener("keydown", onKeyDown);
       })();
     </script>
   </body>
