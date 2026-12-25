@@ -5488,6 +5488,300 @@
           });
         });
       }
+
+      // ── OFFICIAL PACKAGING NOTICE POPUP (20-DAY AUTO-EXPIRY) ──
+      (function initPackagingNotice() {
+        const EXPIRES_AT = new Date("2027-01-14T23:59:59+05:30").getTime();
+        const STORAGE_KEY = "ipn_packaging_notice_20261225_seen";
+        const forcePreview =
+          new URLSearchParams(window.location.search).get("previewNotice") ===
+          "1";
+
+        if (Date.now() > EXPIRES_AT) return;
+
+        let alreadySeen = false;
+        try {
+          alreadySeen = localStorage.getItem(STORAGE_KEY) === "1";
+        } catch (e) {}
+        if (alreadySeen && !forcePreview) return;
+
+        const style = document.createElement("style");
+        style.textContent = `
+          #ipn-notice-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 2147483000;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            transition: opacity 0.28s ease;
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+          }
+          #ipn-notice-backdrop.ipn-open {
+            opacity: 1;
+          }
+          #ipn-notice-card {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            max-height: calc(100dvh - 32px);
+            overflow-y: auto;
+            background: #111111;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-top: 3px solid #ff5000;
+            border-radius: 6px;
+            padding: 26px 26px 22px;
+            transform: translateY(14px) scale(0.98);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+          }
+          #ipn-notice-backdrop.ipn-open #ipn-notice-card {
+            transform: translateY(0) scale(1);
+          }
+          .ipn-notice-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+          }
+          .ipn-notice-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #ff7a3d;
+          }
+          .ipn-notice-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: #ff5000;
+            flex-shrink: 0;
+          }
+          .ipn-notice-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: transparent;
+            color: #ffffff;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, border-color 0.2s ease;
+            flex-shrink: 0;
+          }
+          .ipn-notice-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+          }
+          .ipn-notice-title {
+            font-family: "Bebas Neue", "Helvetica Neue", Arial, sans-serif;
+            font-size: 36px;
+            line-height: 0.96;
+            letter-spacing: 0.03em;
+            color: #ffffff;
+            margin: 0 0 6px;
+          }
+          .ipn-notice-sub {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #1eaa52;
+            margin-bottom: 16px;
+          }
+          .ipn-notice-text {
+            font-size: 14.5px;
+            line-height: 1.6;
+            color: #d4d4d8;
+            margin: 0 0 14px;
+          }
+          .ipn-notice-box {
+            background: #1b1b1e;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-left: 3px solid #1eaa52;
+            border-radius: 4px;
+            padding: 12px 14px;
+            font-size: 13.8px;
+            line-height: 1.55;
+            color: #f4f4f5;
+            margin: 0 0 14px;
+          }
+          .ipn-notice-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+          }
+          .ipn-btn-primary {
+            flex: 1 1 180px;
+            appearance: none;
+            border: none;
+            border-radius: 999px;
+            background: #ffffff;
+            color: #111111;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 13px 20px;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.2s ease, transform 0.15s ease;
+          }
+          .ipn-btn-primary:hover {
+            background: #e5e5e5;
+          }
+          .ipn-btn-secondary {
+            flex: 1 1 160px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            background: transparent;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 12px 18px;
+            text-decoration: none;
+            text-align: center;
+            transition: background 0.2s ease, border-color 0.2s ease;
+          }
+          .ipn-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.55);
+          }
+          .ipn-notice-foot {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 11.5px;
+            color: #8e8e93;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+          }
+          @media (max-width: 480px) {
+            #ipn-notice-card {
+              padding: 20px 18px 18px;
+            }
+            .ipn-notice-title {
+              font-size: 30px;
+            }
+            .ipn-notice-text,
+            .ipn-notice-box {
+              font-size: 13.5px;
+            }
+            .ipn-notice-actions {
+              flex-direction: column;
+            }
+            .ipn-btn-primary,
+            .ipn-btn-secondary {
+              width: 100%;
+              flex: none;
+            }
+          }
+        `;
+        document.head.appendChild(style);
+
+        const backdrop = document.createElement("div");
+        backdrop.id = "ipn-notice-backdrop";
+        backdrop.setAttribute("data-nosnippet", "");
+        backdrop.setAttribute("role", "dialog");
+        backdrop.setAttribute("aria-modal", "true");
+        backdrop.setAttribute("aria-labelledby", "ipn-notice-heading");
+        backdrop.innerHTML = `
+          <div id="ipn-notice-card">
+            <div class="ipn-notice-top">
+              <span class="ipn-notice-badge">
+                <span class="ipn-notice-dot" aria-hidden="true"></span>
+                Official Packaging Notice
+              </span>
+              <button type="button" class="ipn-notice-close" id="ipn-notice-close-x" aria-label="Close notice">&times;</button>
+            </div>
+            <h2 class="ipn-notice-title" id="ipn-notice-heading">Packaging Label Update</h2>
+            <div class="ipn-notice-sub">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              100% Genuine &amp; Sealed Product Inside
+            </div>
+            <p class="ipn-notice-text">
+              Due to a temporary flavour-label miscommunication during packaging, a limited batch went out with a label mismatch.
+            </p>
+            <div class="ipn-notice-box">
+              <strong>Please be assured:</strong> Every tub is <strong>100% authentic, lab-tested, and safe</strong>. This happened strictly by packaging mistake — not a product quality or legality issue.
+            </div>
+            <p class="ipn-notice-text" style="margin-bottom:0">
+              We sincerely apologise for any confusion caused. Our packaging has already been corrected for all upcoming batches so this will not happen again.
+            </p>
+            <div class="ipn-notice-actions">
+              <button type="button" class="ipn-btn-primary" id="ipn-notice-continue">I Understand, Continue</button>
+              <a class="ipn-btn-secondary" href="https://wa.me/918317564213?text=Hi%20Iron%20Pump%20team%2C%20I%20saw%20the%20packaging%20notice%20and%20want%20to%20verify%20my%20tub." target="_blank" rel="noopener noreferrer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                Verify My Tub
+              </a>
+            </div>
+            <div class="ipn-notice-foot">
+              <span>Iron Pump Nutrition</span>
+              <span>Support: +91 83175 64213</span>
+            </div>
+          </div>
+        `;
+
+        const prevOverflow = document.body.style.overflow;
+
+        function closeNotice() {
+          try {
+            localStorage.setItem(STORAGE_KEY, "1");
+          } catch (e) {}
+          backdrop.classList.remove("ipn-open");
+          document.body.style.overflow = prevOverflow;
+          document.removeEventListener("keydown", onKeyDown);
+          setTimeout(() => {
+            if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+          }, 280);
+        }
+
+        function onKeyDown(e) {
+          if (e.key === "Escape") closeNotice();
+        }
+
+        function openNotice() {
+          document.body.appendChild(backdrop);
+          document.body.style.overflow = "hidden";
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              backdrop.classList.add("ipn-open");
+            });
+          });
+          document
+            .getElementById("ipn-notice-close-x")
+            .addEventListener("click", closeNotice);
+          document
+            .getElementById("ipn-notice-continue")
+            .addEventListener("click", closeNotice);
+          backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) closeNotice();
+          });
+          document.addEventListener("keydown", onKeyDown);
+        }
+
+        setTimeout(openNotice, 450);
+      })();
     </script>
   </body>
 </html>
